@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="美股贴水">
+<title>美股股指期货贴水</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f5;--card:#fff;--text:#1c1c1e;--muted:#6b6b70;--line:#e5e5ea;--red:#d23c3c;--green:#14954f;--purple:#7c3aed;--blue:#2563eb;--amber:#b45309;--amberbg:#fdf3e3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5;padding:env(safe-area-inset-top,0) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 24px) calc(env(safe-area-inset-left,0px) + 10px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:20px;margin:12px 0 0}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+h2{font-size:16px;margin:0 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 2px;cursor:pointer;font-size:14px;color:var(--text);line-height:1.25}
+.tab small{display:block;color:var(--muted);font-size:11px}
+.tab.on{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple) inset;color:var(--purple)}
+.badge{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;background:#eef2ff;color:#3730a3;white-space:nowrap}
+.badge.close{background:#f1f5f9;color:#334155}
+.badge.warn{background:var(--amberbg);color:var(--amber)}
+.asof{font-size:13px;margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px}
+.kpi .k{color:var(--muted);font-size:12px}
+.kpi .v{font-size:19px;font-weight:700;line-height:1.3}
+.kpi .s{color:var(--muted);font-size:11.5px}
+.live{font-size:12.5px;color:var(--muted);margin-top:8px}
+.pos{color:var(--red)} .neg{color:var(--green)}
+.ct{border-top:1px solid var(--line);padding:10px 0 8px}
+.ct:first-of-type{border-top:none;padding-top:2px}
+.ct-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ct-h b{font-size:15px}
+.ct-h .m{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 8px;margin-top:6px}
+.cell .k{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.cell .v{font-size:14.5px;font-weight:600;white-space:nowrap}
+.ct.dim .grid{opacity:.55}
+.ct.off{color:var(--muted);font-size:13px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;cursor:pointer;font-size:13px;color:var(--text)}
+.btn.on{background:var(--text);color:#fff;border-color:var(--text)}
+.note{color:var(--muted);font-size:12.5px}
+.note b{color:var(--text)}
+#chart{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+details summary{cursor:pointer;font-size:14px}
+details table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+details th,details td{padding:4px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+details th:first-child,details td:first-child{text-align:left}
+details th{color:var(--muted);font-weight:600}
+.tblwrap{overflow-x:auto}
+ul.note{padding-left:18px;margin:4px 0}
+ul.note li{margin-bottom:4px}
+footer{color:var(--muted);font-size:12px;margin-top:8px}
+@media (max-width:640px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .kpi .v{font-size:17px}
+  h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>美股股指期货贴水</h1>
+  <p class="sub">ES 标普500 · NQ 纳斯达克100 · YM 道琼斯 · RTY 罗素2000 · 期限结构与隐含融资利率</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <p class="asof" id="asof">加载中…</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="live" id="live"></div>
+  </div>
+
+  <div class="card">
+    <h2>期限结构</h2>
+    <div id="cts"><p class="note">加载中…</p></div>
+    <p class="note">年化贴水 =（指数 − 期货）/ 指数 × 365 / 剩余天数，<b>负值 = 升水（期货高于指数，美股常态）</b>。扣分红年化 = 年化贴水 − 股息率（估算），负值 = 升水。隐含融资利率 = 年化升水 + 股息率，与 SOFR 的差（bp）就是用期货代替持有股票的隐含成本：差越大，持有期货相对越贵。</p>
+  </div>
+
+  <div class="card">
+    <h2>历史走势（日线收盘口径）</h2>
+    <div class="btns" id="metricBtns">
+      <button class="btn on" data-m="spread">隐含融资 − SOFR</button>
+      <button class="btn" data-m="ann">年化贴水</button>
+    </div>
+    <div class="btns" id="rangeBtns">
+      <button class="btn" data-r="3m">3个月</button>
+      <button class="btn" data-r="6m">6个月</button>
+      <button class="btn on" data-r="1y">1年</button>
+      <button class="btn" data-r="2y">2年</button>
+    </div>
+    <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="历史走势"></svg>
+    <div class="stats" id="stats"></div>
+    <p class="note" id="histNote"></p>
+  </div>
+
+  <div class="card">
+    <details id="checks">
+      <summary id="checksSum">数据核对：加载中…</summary>
+      <div id="checksBody"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>数据与口径</summary>
+      <ul class="note" id="method">
+        <li><b>时间对齐</b>：雅虎期货行情延迟约 10 分钟，指数盘中实时。本站只在指数和期货都有 1 分钟K线的同一分钟计算贴水：取二者最新分钟的较早者。美股现货交易时段（美东 9:45–16:00，开盘后头 15 分钟部分成分股还没开盘、指数失真，跳过）显示「盘中同步口径」；其余时间（北京时间大部分白天）显示上一交易日美东 16:00 的「美股收盘口径」，不拿实时期货去比停在昨收的指数。实时期货价格单独列出，仅供参考。</li>
+        <li><b>成交稀少</b>：某合约在对齐时点前 30 分钟内没有成交，只显示最近成交价（旧价）和时间，不计算年化。雅虎查不到的合约显示「未上市/无报价」。</li>
+        <li><b>历史</b>：每天后台自动存档，不依赖有人打开网页。指数用官方收盘价，期货用 CME 结算价（Massive 免费接口 settlement_price，近 2 年；缺失时用雅虎日收盘，已核对与结算价一致），两者都约在美东 16:00。当季 = 剩余 ≥8 天的最近合约，次季 = 下一个；不做换月提醒。样本少于 60 天不显示分位。</li>
+        <li><b>分红</b>：用 ETF 过去 12 个月股息率估算（2026-11-17，financecharts）：标普500 1.03%（SPY）、纳斯达克100 0.44%（QQQ）、道琼斯 1.41%（DIA）、罗素2000 0.95%（IWM）。美股分红在年内不均匀，剩余天数短的合约（如当季）实际分红可能明显偏离这个平均值，隐含融资利率会因此偏高或偏低。</li>
+        <li><b>SOFR</b>：FRED 序列 SOFR（隔夜担保融资利率，晚一个工作日公布）。远月合约更适合比较同期限利率，这里统一用隔夜 SOFR，作近似参考。</li>
+        <li><b>到期</b>：交割月第三个周五，现金结算。合约代码 H=3月、M=6月、U=9月、Z=12月，如 ESZ26 = 标普500 2026年12月。</li>
+        <li><b>来源</b>：雅虎财经（指数与各合约行情）、Massive（期货结算价，免费版）、FRED（SOFR、指数收盘核对）。CME 官方结算文件 FTP 已停用，DataMine 收费，未使用。</li>
+      </ul>
+    </details>
+  </div>
+
+  <footer>仅供参考，不构成投资建议。取不到的数据显示「无法获取」，不用估算数字冒充行情。</footer>
+</div>
+<script src="./app.js?v=4"></script>
+</body>
+</html>
